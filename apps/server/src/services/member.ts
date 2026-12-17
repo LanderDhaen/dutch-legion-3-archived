@@ -3,10 +3,7 @@ import { Database } from "@/types/database"
 import { expressionBuilder } from "kysely"
 import { jsonArrayFrom, jsonBuildObject } from "kysely/helpers/postgres"
 import { DatabaseService } from "@/database"
-import {
-  MemberNotFoundError,
-  MemberServiceError,
-} from "@workspace/api/contracts"
+import { MemberNotFoundError } from "@workspace/api/contracts"
 
 export class MemberService extends Context.Service<MemberService>()(
   "MemberService",
@@ -98,13 +95,7 @@ export class MemberService extends Context.Service<MemberService>()(
               )
               .pipe(
                 Effect.catchTags({
-                  DatabaseError: () =>
-                    Effect.fail(
-                      new MemberServiceError({
-                        message:
-                          "Something went wrong while retrieving this member",
-                      })
-                    ),
+                  DatabaseError: Effect.die,
                   NoSuchElementError: () =>
                     Effect.fail(
                       new MemberNotFoundError({

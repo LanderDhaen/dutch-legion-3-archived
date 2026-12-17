@@ -13,3 +13,5 @@ export class ApiClient extends Context.Service<ApiClient>()("ApiClient", {
     FetchHttpClient.layer
   )
 }
+
+export type Client = HttpApiClient.ForApi<typeof api>

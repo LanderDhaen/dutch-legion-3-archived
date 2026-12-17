@@ -5,6 +5,7 @@ import {
   HttpApiGroup,
   HttpApiSchema,
 } from "effect/http-api"
+import { InternalServerError } from "effect/http-api/HttpApiError"
 
 const Member = Schema.Struct({
   id: Schema.String,
@@ -29,12 +30,16 @@ const Player = Schema.Struct({
   statistics: Statistics,
 })
 
-export class MemberServiceError extends Schema.TaggedError<
-  MemberServiceError,
-  { readonly brand: unique symbol }
->()("MemberServiceError", {
-  message: Schema.String,
-}) {}
+const MemberWithStatistics = Schema.Struct({
+  ...Member.fields,
+  statistics: Statistics,
+  players: Schema.Array(Player),
+})
+
+export type Member = typeof Member.Type
+export type Statistics = typeof Statistics.Type
+export type Player = typeof Player.Type
+export type MemberWithStatistics = typeof MemberWithStatistics.Type
 
 export class MemberNotFoundError extends Schema.TaggedError<
   MemberNotFoundError,
@@ -48,15 +53,8 @@ export const memberApi = HttpApiGroup.make("members").add(
     params: Schema.Struct({
       id: Schema.String,
     }),
-    success: Schema.Struct({
-      ...Member.fields,
-      statistics: Statistics,
-      players: Schema.Array(Player),
-    }),
-    error: [
-      MemberNotFoundError.pipe(HttpApiSchema.status(404)),
-      MemberServiceError.pipe(HttpApiSchema.status(500)),
-    ],
+    success: MemberWithStatistics,
+    error: [MemberNotFoundError.pipe(HttpApiSchema.status(404))],
   })
 )
 

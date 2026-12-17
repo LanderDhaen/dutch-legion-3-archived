@@ -13,8 +13,9 @@ node_modules
 # testing
 coverage
 
-# tanstack
-.tanstack
+# nextjs
+.next/
+out/
 
 # production
 build

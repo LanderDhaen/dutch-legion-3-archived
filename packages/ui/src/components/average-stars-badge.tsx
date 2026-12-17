@@ -1,4 +1,4 @@
-import { formatAverage } from "@/lib/util"
+import { formatAverage } from "@workspace/ui/lib/format"
 import { Badge } from "@workspace/ui/components/badge"
 import { Star } from "lucide-react"
 

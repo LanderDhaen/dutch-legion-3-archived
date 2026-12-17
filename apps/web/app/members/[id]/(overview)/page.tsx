@@ -1,14 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router"
-import { createServerFn } from "@tanstack/react-start"
-import { Effect } from "effect"
-import { ApiClient } from "@workspace/api/client"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
 import {
   Table,
   TableBody,
@@ -17,22 +6,67 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
-import { Star } from "lucide-react"
-import AverageStarsBadge from "@/components/average-stars-badge"
-import StatisticsTable from "@/components/statistics-table"
-import TownhallBadge from "@/components/townhall-badge"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
+import AverageStarsBadge from "@workspace/ui/components/average-stars-badge"
+import TownhallBadge from "@workspace/ui/components/townhall-badge"
+import StatisticsTable from "@workspace/ui/components/statistics-table"
+import { Star, TriangleExclamationPoint } from "lucide-react"
 import { getMemberStatistics } from "@/api"
+import { Match, Result } from "effect"
+import { notFound } from "next/navigation"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
+import { Button } from "@workspace/ui/components/button"
 
-export const Route = createFileRoute("/")({
-  loader: async () => getMemberStatistics(),
-  component: App,
-})
+export default async function Page({
+  params,
+}: {
+  params: Promise<{
+    id: string
+  }>
+}) {
+  const { id } = await params
 
-function App() {
-  const member = Route.useLoaderData()
+  const result = await getMemberStatistics(id)
+
+  if (Result.isFailure(result)) {
+    return Match.value(result.failure).pipe(
+      Match.tag("MemberNotFoundError", () => notFound()),
+      Match.orElse(() => (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <TriangleExclamationPoint />
+            </EmptyMedia>
+            <EmptyTitle>Something went wrong</EmptyTitle>
+            <EmptyDescription>
+              We couldn&apos;t retrieve this member&apos;s statistics.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button variant="link">Back to members</Button>
+          </EmptyContent>
+        </Empty>
+      ))
+    )
+  }
+
+  const member = result.success
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-4">
       <div className="grid content-start gap-4">
         <Card className="shadow-md">
           <CardHeader>

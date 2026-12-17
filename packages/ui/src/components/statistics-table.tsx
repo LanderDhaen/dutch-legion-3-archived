@@ -6,15 +6,10 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
+import { Statistics } from "@workspace/api/contracts"
 
 interface StatisticsTableProps {
-  statistics: {
-    wars: number
-    stars: number
-    destruction: number
-    average: number
-    missed: number
-  }
+  statistics: Statistics
 }
 
 export default function StatisticsTable({ statistics }: StatisticsTableProps) {
@@ -62,7 +57,11 @@ export default function StatisticsTable({ statistics }: StatisticsTableProps) {
               colSpan={2}
               className="py-2 text-right text-xs tabular-nums"
             >
-              {statistics.missed}
+              {statistics.missed > 0 ? (
+                <span>{statistics.missed}</span>
+              ) : (
+                <span className="text-muted-foreground italic">None</span>
+              )}
             </TableCell>
           </TableRow>
         </TableBody>
