@@ -1,0 +1,18 @@
+{
+  "name": "@workspace/api",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "oxlint",
+    "format": "prettier --write \"**/*.{ts,tsx}\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@effect/platform-node": "^4.1.0"
+  },
+  "exports": {
+    "./client": "./src/client/index.ts",
+    "./contracts": "./src/contracts/index.ts"
+  }
+}

@@ -1,5 +1,3 @@
-import { api } from "@web/api"
-import { notFound } from "next/navigation"
 import {
   Table,
   TableBody,
@@ -15,11 +13,22 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import AverageStarsBadge from "@web/components/average-stars-badge"
-import TownhallBadge from "@web/components/townhall-badge"
-import StatisticsTable from "@web/components/statistics-table"
-import { Badge } from "@workspace/ui/components/badge"
-import { Star } from "lucide-react"
+import AverageStarsBadge from "@workspace/ui/components/average-stars-badge"
+import TownhallBadge from "@workspace/ui/components/townhall-badge"
+import StatisticsTable from "@workspace/ui/components/statistics-table"
+import { Star, TriangleExclamationPoint } from "lucide-react"
+import { getMemberStatistics } from "@/api"
+import { Match, Result } from "effect"
+import { notFound } from "next/navigation"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
+import { Button } from "@workspace/ui/components/button"
 
 export default async function Page({
   params,
@@ -30,14 +39,34 @@ export default async function Page({
 }) {
   const { id } = await params
 
-  const { data: member, error } = await api.members({ id: id }).statistics.get()
+  const result = await getMemberStatistics(id)
 
-  if (error) {
-    notFound()
+  if (Result.isFailure(result)) {
+    return Match.value(result.failure).pipe(
+      Match.tag("MemberNotFoundError", () => notFound()),
+      Match.orElse(() => (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <TriangleExclamationPoint />
+            </EmptyMedia>
+            <EmptyTitle>Something went wrong</EmptyTitle>
+            <EmptyDescription>
+              We couldn&apos;t retrieve this member&apos;s statistics.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button variant="link">Back to members</Button>
+          </EmptyContent>
+        </Empty>
+      ))
+    )
   }
 
+  const member = result.success
+
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-4">
       <div className="grid content-start gap-4">
         <Card className="shadow-md">
           <CardHeader>

@@ -7,11 +7,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "oxlint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@workspace/api": "workspace:*",
     "@workspace/ui": "workspace:*",
     "lucide-react": "^1.41.0",
     "next": "16.2.6",
@@ -20,13 +21,9 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
-    "@elysia/eden": "^1.4.10",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@workspace/eslint-config": "workspace:^",
-    "@workspace/typescript-config": "workspace:*",
-    "elysia": "1.4.30"
+    "@types/react-dom": "^19"
   }
 }

@@ -1,10 +1,13 @@
-import { Geist_Mono, Inter } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
+import { Toaster } from "@workspace/ui/components/toast"
 
 import "@workspace/ui/globals.css"
-import { ThemeProvider } from "@web/components/theme-provider"
-import { cn } from "@workspace/ui/lib/utils"
+import { ThemeProvider } from "@/components/theme-provider"
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
+const fontSans = Geist({
+  subsets: ["latin"],
+  variable: "--font-sans",
+})
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -20,15 +23,13 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn(
-        "antialiased",
-        fontMono.variable,
-        "font-sans",
-        inter.variable
-      )}
+      className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased`}
     >
       <body className="scrollbar-gutter-stable bg-background p-4">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   )

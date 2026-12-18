@@ -1,29 +1,9 @@
-import { Elysia } from "elysia"
-import { getMemberHistory } from "./../services/member"
-import z from "zod"
-import { DISCORD_ID_REGEX } from "../lib/util"
+import { HttpApiBuilder } from "effect/http-api"
+import { MemberService } from "@/services/member"
+import { api } from "@workspace/api/contracts"
 
-export const memberRouter = new Elysia({
-  prefix: "/members",
-}).get(
-  "/:id/statistics",
-  async ({ params: { id }, status }) => {
-    const member = await getMemberHistory(id)
-
-    if (!member) {
-      return status(404, {
-        code: "NOT_FOUND",
-        message: `${id} has no statistics available.`,
-      })
-    }
-
-    return member
-  },
-  {
-    params: z.object({
-      id: z.string().regex(DISCORD_ID_REGEX, {
-        error: "This is not a valid member ID.",
-      }),
-    }),
-  }
+export const memberHandlers = HttpApiBuilder.group(api, "members", (handlers) =>
+  handlers.handle("getMemberStatistics", ({ params }) =>
+    MemberService.use((service) => service.getMemberStatistics(params.id))
+  )
 )

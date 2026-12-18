@@ -1,6 +1,16 @@
-import { treaty } from "@elysia/eden"
-import type { App } from "@server"
+import { ApiClient, type Client } from "@workspace/api/client"
+import { Effect, ManagedRuntime } from "effect"
 
-export const api = treaty<App>("localhost:8000", {
-  parseDate: false,
-})
+const runtime = ManagedRuntime.make(ApiClient.layer)
+
+export const api = <A, E>(request: (client: Client) => Effect.Effect<A, E>) =>
+  runtime.runPromise(
+    ApiClient.use((client) => request(client).pipe(Effect.result))
+  )
+
+export const getMemberStatistics = (id: string) =>
+  api((client) =>
+    client.members.getMemberStatistics({
+      params: { id },
+    })
+  )

@@ -13,7 +13,7 @@ node_modules
 # testing
 coverage
 
-# next.js
+# nextjs
 .next/
 out/
 
